@@ -1,0 +1,9 @@
+{
+  "name": "workspace-setup",
+  "version": "1.0.0",
+  "description": "Initialize wrapper workspaces for analyzing external repositories with branch-per-project isolation, submodule management, and automatic plugin selection",
+  "author": {
+    "name": "Nikos Iliakis"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,49 @@
+# Project: {{PROJECT_NAME}} (Wrapper Workspace)
+
+Wrapper workspace for {{REPO_URL}}.
+Target repository: `work-code/` (git submodule — read-only by default).
+
+## Workspace Rules
+
+### CRITICAL: Submodule Guard
+
+- **NEVER write to `work-code/` unless the user explicitly instructs you to.**
+- All analyses go in `wrapper/outputs/analyses/`
+- All improvement proposals go in `wrapper/outputs/improvement-proposals/`
+- All patches go in `wrapper/outputs/patches/`
+- If you need to demonstrate a code change, produce a patch file — do not modify `work-code/` directly.
+
+### Output Conventions
+
+- Analyses: `wrapper/outputs/analyses/YYYY-MM-DD-<topic>.md`
+- Proposals: `wrapper/outputs/improvement-proposals/YYYY-MM-DD-<topic>.md`
+- Patches: `wrapper/outputs/patches/YYYY-MM-DD-<topic>.patch`
+
+### Applying Changes to work-code/
+
+- Proposed changes go to `wrapper/outputs/patches/` first for review
+- Once approved, the user explicitly tells Claude to apply the patch
+- You can then commit and push from inside `work-code/` on the user's instruction
+- When committing to `work-code/`, follow the work repo's own conventions (branch naming, commit style, PR process)
+
+### Session Start Protocol
+
+- Always read `wrapper/context/` files at session start before doing anything
+- The submodule is the source of truth — never duplicate its code into the wrapper
+- Check `wrapper/context/known-issues.md` for known problems before investigating bugs
+
+## Detected Tech Stack
+
+{{TECH_STACK_SUMMARY}}
+
+See `wrapper/context/tech-stack.md` for full details.
+
+## Active Plugins ({{PLUGIN_COUNT}})
+
+{{PLUGIN_LIST}}
+
+## Plugin Routing
+
+{{PLUGIN_ROUTING}}
+
+{{UPSTREAM_SECTION}}
