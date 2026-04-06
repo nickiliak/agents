@@ -1,153 +1,128 @@
-# Project: claude-agents
+# Project: Yacht-Management-Software---Aperion (Wrapper Workspace)
 
-Claude Code plugin marketplace — 75 focused plugins, 182 agents, 147 skills, 95 commands.
+Wrapper workspace for https://github.com/nickiliak/Yacht-Management-Software---Aperion.git.
+Target repository: `work-code/` (git submodule — read-only by default).
 
-## Repository Structure
+## Workspace Rules
 
+### CRITICAL: Submodule Guard
+
+- **NEVER write to `work-code/` unless the user explicitly instructs you to.**
+- All analyses go in `wrapper/outputs/analyses/`
+- All improvement proposals go in `wrapper/outputs/improvement-proposals/`
+- All patches go in `wrapper/outputs/patches/`
+- If you need to demonstrate a code change, produce a patch file — do not modify `work-code/` directly.
+
+### Output Conventions
+
+- Analyses: `wrapper/outputs/analyses/YYYY-MM-DD-<topic>.md`
+- Proposals: `wrapper/outputs/improvement-proposals/YYYY-MM-DD-<topic>.md`
+- Patches: `wrapper/outputs/patches/YYYY-MM-DD-<topic>.patch`
+
+### Applying Changes to work-code/
+
+- Proposed changes go to `wrapper/outputs/patches/` first for review
+- Once approved, the user explicitly tells Claude to apply the patch
+- You can then commit and push from inside `work-code/` on the user's instruction
+- When committing to `work-code/`, follow the work repo's own conventions (branch naming, commit style, PR process)
+
+### Session Start Protocol
+
+- Always read `wrapper/context/` files at session start before doing anything
+- The submodule is the source of truth — never duplicate its code into the wrapper
+- Check `wrapper/context/known-issues.md` for known problems before investigating bugs
+
+## Detected Tech Stack
+
+- **Primary Language:** TypeScript/TSX (72 files)
+- **Framework:** Next.js 16 (App Router) + React 19
+- **UI:** Shadcn/UI + Tailwind CSS 4 + Lucide React
+- **Database:** Supabase (PostgreSQL), 10 SQL migrations, RLS policies
+- **Package Manager:** npm
+- **Testing:** None (plugins included for greenfield setup)
+- **CI/CD:** None
+- **Complexity:** Small (~75 source files)
+
+See `wrapper/context/tech-stack.md` for full details.
+
+## Active Plugins (27)
+
+| Plugin | Category | Why Included |
+|---|---|---|
+| comprehensive-review | Core | Multi-perspective code analysis |
+| conductor | Core | Context-driven development workflows |
+| developer-essentials | Core | General development utilities |
+| code-refactoring | Core | Code improvement and restructuring |
+| git-pr-workflows | Core | Git and PR management |
+| debugging-toolkit | Core | Debugging utilities |
+| error-debugging | Core | Error diagnosis |
+| dependency-management | Core | Dependency analysis and updates |
+| code-documentation | Core | Documentation generation |
+| workspace-setup | Core | Workspace management |
+| javascript-typescript | Language | TypeScript/TSX detected (72 files) |
+| frontend-mobile-development | Framework | Next.js 16 + React 19 frontend |
+| ui-design | Framework | Shadcn/UI + Tailwind CSS 4 |
+| backend-development | Framework | Next.js API routes + Supabase |
+| api-scaffolding | Framework | API route patterns |
+| full-stack-orchestration | Workflow | Full-stack app detected |
+| database-design | Database | Supabase/PostgreSQL |
+| database-migrations | Database | 10 SQL migrations |
+| database-cloud-optimization | Database | Database optimization |
+| security-scanning | Security | Auth/RLS patterns found |
+| security-compliance | Security | Payment checkout flows |
+| backend-api-security | Security | RLS policies, auth clients |
+| frontend-mobile-security | Security | Frontend + security signals |
+| data-validation-suite | Quality | Form validation patterns |
+| unit-testing | Testing | User-requested (greenfield setup) |
+| tdd-workflows | Testing | User-requested (TDD methodology) |
+| accessibility-compliance | A11y | User-requested (WCAG requirements) |
+
+## Plugin Routing
+
+| Task | Plugin |
+|---|---|
+| TypeScript/React component work | javascript-typescript, frontend-mobile-development |
+| UI design, Shadcn/Tailwind | ui-design |
+| API routes, Supabase services | backend-development, api-scaffolding |
+| Database schema, migrations | database-design, database-migrations |
+| Security audit, RLS review | security-scanning, backend-api-security |
+| Full feature (end-to-end) | full-stack-orchestration |
+| Code review | comprehensive-review |
+| Refactoring | code-refactoring |
+| Set up tests | unit-testing, tdd-workflows |
+| Accessibility audit | accessibility-compliance |
+| Dependencies | dependency-management |
+| Git/PR workflows | git-pr-workflows |
+| Debugging | debugging-toolkit, error-debugging |
+| Documentation | code-documentation |
+| Planning/context | conductor |
+
+## Upstream CLAUDE.md (from work-code/)
+
+The target repository includes its own CLAUDE.md with the following conventions:
+
+### Workflow Protocol
+Every task follows: READ `docs/LESSONS.md` → READ `docs/TODO.md` → EXECUTE → UPDATE `docs/PROGRESS.md` → UPDATE `docs/LESSONS.md` → UPDATE `docs/TODO.md`
+
+### Agent Protocols
+- **UI_AGENT:** Mobile-first, maritime-safe contrast (WCAG AA), 20px touch targets, navy/slate/emerald/rose palette, Shadcn/UI + Lucide icons, components in `/components/agents/ui`
+- **LOGIC_AGENT:** Validate safety check-ins before data sync, no Supabase writes without safety checks, logic in `/lib/agents/logic`, decimal-safe arithmetic for currency
+- **DATA_AGENT:** Strict TypeScript interfaces in `/types`, Supabase client in `/lib/agents/data/supabase.ts`, RLS-aware, typed service functions only
+
+### Architecture
 ```
-claude-agents/
-├── .claude-plugin/marketplace.json   # Registry of all plugins
-├── plugins/                          # All 72 plugins
-│   ├── <plugin-name>/
-│   │   ├── .claude-plugin/plugin.json
-│   │   ├── agents/*.md
-│   │   ├── commands/*.md
-│   │   └── skills/<skill-name>/SKILL.md
-│   └── ...
-├── docs/                             # Documentation
-│   ├── plugins.md                    # Plugin catalog
-│   ├── agents.md                     # Agent reference
-│   ├── agent-skills.md               # Skills reference
-│   ├── usage.md                      # Usage guide
-│   ├── architecture.md               # Design principles
-│   └── plugin-eval.md                # Evaluation framework
-└── tools/                            # Development utilities
+/app                    - Next.js App Router pages and layouts
+/components/ui          - Shadcn/UI primitives
+/components/agents/ui   - Custom UI components (presentational only)
+/lib/agents/logic       - Business logic, validation, state machines
+/lib/agents/data        - Supabase clients, data fetching
+/types                  - TypeScript interfaces for all data models
+/docs                   - Architecture docs, progress, lessons, backlog
 ```
 
-## Plugin Authoring Conventions
-
-### Agent frontmatter
-
-```yaml
----
-name: agent-name
-description: "What this agent does. Use PROACTIVELY when [trigger conditions]."
-model: opus|sonnet|haiku|inherit
-color: blue|green|red|yellow|cyan|magenta # optional
-tools: Read, Grep, Glob # optional — restricts available tools
----
-```
-
-### Skill structure
-
-```
-skills/<skill-name>/
-├── SKILL.md              # Required — frontmatter + content
-├── references/           # Optional — supporting material
-│   └── *.md
-└── assets/               # Optional — templates, configs
-```
-
-Skill frontmatter:
-
-```yaml
----
-name: skill-name
-description: "Use this skill when [specific trigger conditions]."
----
-```
-
-### Command frontmatter
-
-```yaml
----
-description: What this command does
-argument-hint: <path> [--flag]
----
-```
-
-### plugin.json
-
-Only `name` is required. Agents, commands, and skills are auto-discovered from directory structure.
-
-```json
-{ "name": "plugin-name" }
-```
-
-### marketplace.json
-
-Lists all plugin component paths for the registry. Agents as `./agents/name.md`, skills as `./skills/skill-name` (directory, not SKILL.md).
-
-## Model Tiers
-
-| Tier   | Model   | Use Case                                               |
-| ------ | ------- | ------------------------------------------------------ |
-| Tier 1 | Opus    | Architecture, security, code review, production coding |
-| Tier 2 | Inherit | Complex tasks — user chooses model                     |
-| Tier 3 | Sonnet  | Docs, testing, debugging, support                      |
-| Tier 4 | Haiku   | Fast ops, SEO, deployment, simple tasks                |
-
-## PluginEval — Quality Evaluation Framework
-
-Three-layer evaluation system in `plugins/plugin-eval/`. Full docs: [docs/plugin-eval.md](docs/plugin-eval.md).
-
-### Quick Reference
-
-```bash
-cd plugins/plugin-eval
-
-# Run tests
-uv run pytest
-
-# Evaluate a skill (static only)
-uv run plugin-eval score path/to/skill --depth quick --output json
-
-# Evaluate with LLM judge
-uv run plugin-eval score path/to/skill --depth standard
-
-# Full certification (all 3 layers)
-uv run plugin-eval certify path/to/skill
-
-# Compare two skills
-uv run plugin-eval compare path/to/skill-a path/to/skill-b
-
-# Build corpus for Elo ranking
-uv run plugin-eval init plugins/
-```
-
-### Evaluation Layers
-
-1. **Static** (Layer 1) — Deterministic structural analysis. < 2 seconds, free, always runs.
-2. **LLM Judge** (Layer 2) — Semantic evaluation via Claude (Haiku + Sonnet). ~30s, 4 LLM calls.
-3. **Monte Carlo** (Layer 3) — Statistical reliability via N simulated runs. ~2–5 min, 50–100 calls.
-
-### 10 Dimensions (weights)
-
-triggering_accuracy (25%), orchestration_fitness (20%), output_quality (15%), scope_calibration (12%), progressive_disclosure (10%), token_efficiency (6%), robustness (5%), structural_completeness (3%), code_template_quality (2%), ecosystem_coherence (2%)
-
-### Badges
-
-Platinum ≥90, Gold ≥80, Silver ≥70, Bronze ≥60
-
-### Anti-Patterns
-
-OVER_CONSTRAINED (>15 MUST/ALWAYS/NEVER), EMPTY_DESCRIPTION (<20 chars), MISSING_TRIGGER (no "Use when…"), BLOATED_SKILL (>800 lines no refs), ORPHAN_REFERENCE (dead link), DEAD_CROSS_REF (missing skill)
-
-### Tech Stack
-
-- Python ≥ 3.12, uv, ruff, ty, pytest
-- Dependencies: pydantic, typer, rich, pyyaml
-- Optional: claude-agent-sdk (LLM layers), anthropic (API alternative)
-
-## Development
-
-### Python Tooling
-
-Use the Astral Rust toolchain: `uv` (package manager), `ruff` (linter/formatter), `ty` (type checker). Do not use pip, mypy, or black.
-
-### Adding a Plugin
-
-1. Create `plugins/<name>/` with `.claude-plugin/plugin.json`
-2. Add agents in `agents/`, commands in `commands/`, skills in `skills/`
-3. Update `.claude-plugin/marketplace.json`
-4. Follow naming conventions: lowercase, hyphen-separated
+### Conventions
+- kebab-case files, PascalCase components
+- `'use client'` only when client interactivity required
+- Prefer Server Components by default
+- All forms: loading, error, and success states
+- `@/*` maps to `./src/*`
