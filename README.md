@@ -119,6 +119,7 @@ rm -rf ~/.claude/plugins/cache/claude-code-workflows && rm ~/.claude/plugins/ins
 - **[Agent Skills](docs/agent-skills.md)** - 147 specialized skills with progressive disclosure
 - **[Usage Guide](docs/usage.md)** - Commands, workflows, and best practices
 - **[Architecture](docs/architecture.md)** - Design principles and patterns
+- **[Wrapper Workspace Guide](docs/wrapper-workspace-guide.md)** - Set up a wrapper workspace for any external repo
 - **[PluginEval](docs/plugin-eval.md)** - Quality evaluation framework (layers, dimensions, scoring)
 
 ### Quick Links
