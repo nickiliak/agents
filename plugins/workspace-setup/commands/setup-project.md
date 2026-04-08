@@ -425,6 +425,26 @@ After this step, all plugin commands are available as `/plugin-name:command-name
 
 Track how many command files were installed (count of `.md` files copied across all plugins) and report in the Completion summary.
 
+### 7.4 Install Plugin Agents
+
+Claude Code reads sub-agents from `.claude/agents/`. For each selected plugin that has an `agents/` directory, copy agent `.md` files into `.claude/agents/` **prefixed with the plugin name** to avoid collisions:
+
+```bash
+mkdir -p .claude/agents
+# For each plugin in the keep list:
+for agent_file in plugins/<plugin-name>/agents/*.md; do
+    cp "$agent_file" ".claude/agents/<plugin-name>-$(basename $agent_file)"
+done
+```
+
+**Naming convention:** `<plugin-name>-<agent-name>.md`
+- Example: `plugins/conductor/agents/track-planner.md` → `.claude/agents/conductor-track-planner.md`
+- The prefix prevents name collisions when multiple plugins define agents with common names (e.g., `reviewer.md`)
+
+**Exception:** `workspace-setup` agents (if any) should follow the same prefix convention for consistency.
+
+Track how many agent files were installed (count of `.md` files copied across all plugins) and report in the Completion summary.
+
 ## Phase 8: Initial Commit
 
 Stage all changes and commit:
@@ -438,7 +458,8 @@ git commit -m "chore: initialize wrapper workspace for <repo-name>
 - Generated project CLAUDE.md with workspace rules
 - Created wrapper/context/ with initial tech stack analysis
 - Installed submodule guard hooks
-- Linked <M> plugin commands to .claude/commands/"
+- Linked <M> plugin commands to .claude/commands/
+- Linked <K> plugin agents to .claude/agents/"
 ```
 
 ## Completion
@@ -462,6 +483,7 @@ Created:
   ✓ .claude/hooks/ (submodule guard)
   ✓ .claude/settings.json (hook configuration)
   ✓ .claude/commands/<plugin-name>/ (M commands installed)
+  ✓ .claude/agents/ (K agents installed)
 
 Available commands (examples — actual list depends on selected plugins):
   /conductor:setup          — establish project context
