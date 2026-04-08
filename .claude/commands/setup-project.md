@@ -346,6 +346,24 @@ Create `.claude/settings.json` with hook configuration:
 
 **Note:** If `.claude/settings.json` already exists, merge the hooks configuration into it rather than overwriting.
 
+### 7.3 Install Plugin Commands
+
+Claude Code reads slash commands from `.claude/commands/`. Commands in subdirectories are namespaced: `.claude/commands/conductor/setup.md` → `/conductor:setup`.
+
+For each selected plugin that has a `commands/` directory, copy its commands into `.claude/commands/<plugin-name>/`:
+
+```bash
+# For each plugin in the keep list (except workspace-setup):
+mkdir -p .claude/commands/<plugin-name>
+cp plugins/<plugin-name>/commands/*.md .claude/commands/<plugin-name>/
+```
+
+**Exception:** `workspace-setup` commands are already installed directly in `.claude/commands/` (without subdirectory) as workspace-level commands — do not create a subdirectory for them.
+
+After this step, all plugin commands are available as `/plugin-name:command-name` in Claude Code (e.g., `/conductor:setup`, `/comprehensive-review:full-review work-code/`).
+
+Track how many command files were installed (count of `.md` files copied across all plugins) and report in the Completion summary.
+
 ## Phase 8: Initial Commit
 
 Stage all changes and commit:
@@ -358,7 +376,8 @@ git commit -m "chore: initialize wrapper workspace for <repo-name>
 - Selected <N> of 75 plugins based on detected tech stack
 - Generated project CLAUDE.md with workspace rules
 - Created wrapper/context/ with initial tech stack analysis
-- Installed submodule guard hooks"
+- Installed submodule guard hooks
+- Linked <M> plugin commands to .claude/commands/"
 ```
 
 ## Completion
@@ -381,6 +400,14 @@ Created:
   wrapper/outputs/ (analyses, proposals, patches)
   .claude/hooks/ (submodule guard)
   .claude/settings.json (hook configuration)
+  .claude/commands/<plugin-name>/ (M commands installed)
+
+Available commands (examples — actual list depends on selected plugins):
+  /conductor:setup          — establish project context
+  /conductor:new-track      — plan a new feature
+  /conductor:implement      — implement planned feature
+  /comprehensive-review:full-review work-code/  — full codebase audit
+  /comprehensive-review:pr-enhance  — PR code review
 
 Next steps:
   1. Review CLAUDE.md and wrapper/context/tech-stack.md
